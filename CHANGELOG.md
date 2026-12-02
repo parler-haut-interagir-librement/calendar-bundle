@@ -4,6 +4,21 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.1-alpha - 2026-12-02
+
+### Changed
+
+- `symfony/translation` is required, no longer suggested: its `LocaleSwitcher`, whose locale the dates and times of the
+  Twig extension follow when given none, is always there to give the page its locale back after a sub-request. PHP's
+  default locale serves only an application that turns the translator off.
+
+### Fixed
+
+- The dates and times of the Twig extension — `occurrence_when`, `calendar_days`, `calendar_title`,
+  `calendar_format`, `calendar_time`, `calendar_hour` — without a locale are written in the current locale of
+  Symfony's `LocaleSwitcher`, and in PHP's default locale only without one: a sub-request in another language, which
+  leaves PHP's default locale behind, no longer changes the language of the rest of the page.
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Changed
