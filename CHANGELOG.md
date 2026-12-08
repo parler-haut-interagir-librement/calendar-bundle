@@ -1,8 +1,23 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.2.2-alpha - 2026-12-08
+
+### Security
+
+- Requires `phil/doctrine-behaviours` 0.3.2-alpha, whose `Tree::children()` and `Tree::descendants()` escape the
+  wildcards of the path they read under; earlier versions are no longer accepted.
+
+### Changed
+
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- `Event::schedule()` no longer reads the system's time for the start and the end it sets right after: the event is
+  built on the moments given.
 
 ## 0.2.1-alpha - 2026-12-02
 
