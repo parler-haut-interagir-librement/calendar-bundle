@@ -26,7 +26,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/doctrine-behaviours": "^0.3.2@dev",
+        "phil/doctrine-behaviours": "^0.4@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/recurrence": "^0.1@dev",
         "phil/recurrence-bundle": "^0.2@dev",
@@ -49,13 +49,13 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/almanac": "^0.1@dev",
+        "phil/almanac": "^0.2@dev",
         "phil/paged-media": "^0.1@dev",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
-        "phil/ux-kit": "^0.7@dev",
+        "phil/ux-kit": "^0.8@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
         "symfony/browser-kit": "^8.2",
@@ -68,16 +68,16 @@
         "symfony/http-kernel": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/service-contracts": "^3.8",
-        "symfony/stimulus-bundle": "^3.8",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-live-component": "^3.8.1",
-        "symfony/ux-twig-component": "^3.8",
+        "symfony/ux-live-component": "^3.9",
+        "symfony/ux-twig-component": "^3.9",
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "symfony/ux-live-component": "<3.8.1"
+        "symfony/ux-live-component": "<3.9"
     },
     "suggest": {
         "phil/almanac": "To show computed dates — holidays, phases of the Moon — among the events",

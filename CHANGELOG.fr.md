@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62de5481c758279443f804425ce7d06fcfa52e44ad70ba3b89d832aa43e90e4e -->
+<!-- phil-dev source-sha256=1bd3184f5cecba2c5ea1e832609bf203724e667b9b98b6687f398d0dc8f05ec2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,20 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.3-alpha - 2026-12-11
 
-La prochaine version est la 0.2.2-alpha.
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
+  durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées, même
+  là où ils sont facultatifs : le conflit monte de 3.8.1 à 3.9.
+
+### Modifié
+
+- Exige `phil/doctrine-behaviours` 0.4.0-alpha, publiée en même temps que cette version ; les versions antérieures ne
+  sont plus acceptées.
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Sécurité
 

@@ -6,6 +6,19 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.3-alpha - 2026-12-11
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), for its
+  hardening of the requests the components answer; earlier versions are no longer accepted, even where they are
+  optional: the conflict rises from 3.8.1 to 3.9.
+
+### Changed
+
+- Requires `phil/doctrine-behaviours` 0.4.0-alpha, released beside this version; earlier versions are no longer
+  accepted.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Security
