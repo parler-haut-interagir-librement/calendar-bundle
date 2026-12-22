@@ -6,6 +6,55 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-22
+
+### Added
+
+- Reports made visible. `Event::sequence()` counts an event's revisions — each change of its times, time zone, rule,
+  dates added or taken away, status or of one of its occurrences — and both iCalendar feeds write it as `SEQUENCE`
+  (RFC 5545 §3.8.7.4), for a subscribed calendar to take the new version over the one it holds.
+- One occurrence of a series moved or cancelled on its own: `Event::moveOccurrence()`, `cancelOccurrence()`,
+  `reinstateOccurrence()`, `changedOccurrences()` and `occurrenceAt()`, the first three on `Calendar` too, which
+  saves the event, and `Event::repeats()`; 500 at most, `Event::CHANGED_OCCURRENCES`. A cancelled occurrence stays
+  listed, said cancelled on the page; a moved one is listed where it is now and keeps its identifier, its page and its
+  attendees. The calendar's feed writes each after its series, a `VEVENT` with the same `UID` and a `RECURRENCE-ID`; a
+  member's feed writes it at its new times, or `STATUS:CANCELLED`.
+- `Occurrence` has a status — `SCHEDULED`, `MOVED` or `CANCELLED` —, `previousStart`, `recurrenceId()`, `isMoved()`
+  and `isCancelled()`.
+- `Event::previousStart()`: where a published event started before its start last moved. The schema.org data says
+  `EventRescheduled` with its `previousStartDate`, for the event and for an occurrence moved on its own;
+  `EventSchema::ofOccurrence()`, and `calendar_event_schema` and `calendar_event_json_ld` given an occurrence, write one
+  occurrence with its own status.
+- Three columns on `phil_calendar_event`, for the application's migrations: `occurrence_changes` (JSON, nullable),
+  `sequence` (integer, 0 by default) and `previous_starts_at` (`datetime_utc_immutable`, nullable).
+
+### Changed
+
+- `Occurrence::id()` is made of the start its rule gives the occurrence, the same once it moved; an attendance is kept
+  under that start. An attendance to a cancelled occurrence is refused as `cancelled`.
+
+- The development requirements take `phil/structured-data` 0.2, the minor version published on 2026-12-18, and no
+  earlier one.
+- The button of the view shown takes the `primary` variant of the new Button of `phil/ux-kit-bundle`, which replaces
+  `default`.
+- The development requirements take `phil/ux-kit-bundle` 0.10, the minor version released with it, and no earlier one.
+- The entities `Attendance`, `EventHost` and `PersonalFeedToken`, which never change once written, are read-only for
+  the ORM: it no longer compares them at each flush.
+- A test holds the page of a period to its number of queries, so that no query is added for each row. The development
+  requirements take `phil/dev-tools`, whose `QueryBudget` counts them.
+
+### Fixed
+
+- The end of the period asked for stays excluded around a change of time, when the clock runs in a timezone that has
+  one: it was an hour off.
+
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+- Requires `phil/recurrence-bundle` 0.2.3-alpha, its latest security release; earlier versions are no longer accepted.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Changed

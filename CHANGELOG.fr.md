@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69b18276b83a8b7655b7780d90edddfb128c1289953baced1cdc79c5f75d92b3 -->
+<!-- phil-dev source-sha256=fc0918b2b425fb97f37e30b8ee76acc147f2321006e23aed88eb07157a1c3fa5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,59 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-22
+
+### Ajouté
+
+- Reports rendus visibles. `Event::sequence()` compte les révisions d'un événement (chaque changement de ses heures, de
+  son fuseau horaire, de sa règle, de ses dates ajoutées ou retirées, de son statut ou de l'une de ses occurrences) et
+  les deux flux iCalendar l'écrivent en `SEQUENCE` (RFC 5545 §3.8.7.4), pour qu'un calendrier abonné prenne la
+  nouvelle version à la place de celle qu'il garde.
+- Une occurrence d'une série déplacée ou annulée seule : `Event::moveOccurrence()`, `cancelOccurrence()`,
+  `reinstateOccurrence()`, `changedOccurrences()` et `occurrenceAt()`, les trois premières aussi sur `Calendar`, qui
+  enregistre l'événement, et `Event::repeats()` ; 500 au plus, `Event::CHANGED_OCCURRENCES`. Une occurrence annulée
+  reste dans les listes, dite annulée sur la page ; une occurrence déplacée est donnée là où elle est maintenant et
+  garde son identifiant, sa page et ses participants. Le flux du calendrier écrit chacune après sa série, un `VEVENT`
+  avec le même `UID` et un `RECURRENCE-ID` ; le flux d'un membre l'écrit à ses nouvelles heures, ou en
+  `STATUS:CANCELLED`.
+- `Occurrence` a un statut (`SCHEDULED`, `MOVED` ou `CANCELLED`), `previousStart`, `recurrenceId()`, `isMoved()` et
+  `isCancelled()`.
+- `Event::previousStart()` : où un événement publié commençait avant le dernier changement de son début. Les données
+  schema.org disent `EventRescheduled` avec son `previousStartDate`, pour l'événement et pour une occurrence déplacée
+  seule ; `EventSchema::ofOccurrence()`, ainsi que `calendar_event_schema` et `calendar_event_json_ld` pour une
+  occurrence, écrivent une occurrence avec son propre statut.
+- Trois colonnes sur `phil_calendar_event`, pour les migrations de l'application : `occurrence_changes` (JSON, null
+  permis), `sequence` (entier, 0 par défaut) et `previous_starts_at` (`datetime_utc_immutable`, null permis).
+
+### Modifié
+
+- `Occurrence::id()` est fait du début que sa règle donne à l'occurrence, le même une fois celle-ci déplacée ; une
+  participation est gardée sous ce début. Une participation à une occurrence annulée est refusée comme `cancelled`.
+
+- Les dépendances de développement prennent `phil/structured-data` 0.2, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+- Le bouton de la vue affichée prend la variante `primary` du nouveau Button de `phil/ux-kit-bundle`, qui remplace
+  `default`.
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.10, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Les entités `Attendance`, `EventHost` et `PersonalFeedToken`, qui ne changent jamais une fois écrites, sont en
+  lecture seule pour l'ORM : il ne les compare plus à chaque enregistrement.
+- Un test tient la page d'une période à son nombre de requêtes, afin qu'aucune requête ne s'ajoute pour chaque ligne.
+  Les dépendances de développement prennent `phil/dev-tools`, dont `QueryBudget` les compte.
+
+### Corrigé
+
+- La fin de la période demandée reste exclue autour d'un changement d'heure, quand l'horloge est dans un fuseau qui en a
+  un : l'écart était d'une heure.
+
+### Sécurité
+
+- Refuse `twig/twig` avant la 3.32.1 quand il est installé : la version de sécurité de Twig du 2026-12-21 corrige les
+  avis sur les versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé),
+  `CVE-2026-156288`, `CVE-2026-156285` et `CVE-2026-156286`.
+- Exige `phil/recurrence-bundle` 0.2.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.2-alpha - 2026-12-18
 

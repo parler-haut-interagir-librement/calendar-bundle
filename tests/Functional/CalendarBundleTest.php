@@ -25,6 +25,7 @@ use Phil\CalendarBundle\Infrastructure\Form\EventType;
 use Phil\CalendarBundle\Infrastructure\Taxonomy\TaxonomyEventTagging;
 use Phil\CalendarBundle\PhilCalendarBundle;
 use Phil\CalendarBundle\Tests\Functional\App\TestKernel;
+use Phil\DevTools\Testing\QueryBudget;
 use Phil\Recurrence\RecurrenceRule;
 use Phil\Resource\ResourceReference;
 use Phil\TaxonomyBundle\Application\Taxonomy;
@@ -43,6 +44,8 @@ use Twig\Extension\CoreExtension;
 #[CoversClass(PhilCalendarBundle::class)]
 final class CalendarBundleTest extends KernelTestCase
 {
+    use QueryBudget;
+
     private string $locale;
 
     #[Override]
@@ -103,6 +106,22 @@ final class CalendarBundleTest extends KernelTestCase
         $this->entityManager()->clear();
         self::assertNull($events->get($weekly->id));
         self::assertSame(['Atelier 11-12 19:00 EST'], $this->titles($calendar->occurrences($from, $through)));
+    }
+
+    public function testThePeriodOfACalendarReadsAFixedNumberOfQueries(): void
+    {
+        $calendar = $this->calendar();
+
+        foreach (range(10, 15) as $day) {
+            $calendar->host($calendar->schedule($this->draft('Soirée '.$day, '2026-11-'.$day.' 19:00', '2026-11-'.$day.' 22:00', null, ['jeux'])), 'association', '42');
+        }
+
+        $this->entityManager()->clear();
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $html = $this->assertQueryBudget(3, static fn (): string => $twig->createTemplate('<twig:PhilCalendar:Calendar view="month" date="2026-11-12" />')->render());
+
+        self::assertStringContainsString('Soirée 15', $html);
     }
 
     public function testTheFeedsAnswer(): void
@@ -307,8 +326,8 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertStringContainsString('data-slot="popover" data-state="closed"', $month, 'the Popover recipe of the kit');
         self::assertMatchesRegularExpression('/<button type="button" class="phil-calendar__item phil-calendar__item--event" data-slot="popover-trigger" data-popover-target="trigger" data-action="click-&gt;popover#toggle" aria-haspopup="dialog" data-state="closed" popovertarget="(phil-calendar-w\\d-[^"]+)">.*<div id="\\1" popover role="dialog" data-slot="popover-content"/s', $month);
         self::assertStringContainsString('data-slot="button-group" role="group" data-orientation="horizontal" class="isButtonGroup" aria-label="Période"', $month, 'the ButtonGroup recipe');
-        self::assertStringContainsString('<a data-slot="button" data-variant="secondary" data-size="sm" class="isButton isSecondary isSmall" rel="prev" href="?view=month&amp;date=2026-10-12"', $month, 'the Button recipe, as a link');
-        self::assertStringContainsString('data-variant="default" data-size="sm" class="isButton isPrimary isSmall" aria-current="true"', $month, 'the view shown');
+        self::assertStringContainsString('<a data-slot="button" class="isButton isSecondary isSmall" rel="prev" href="?view=month&amp;date=2026-10-12"', $month, 'the Button recipe, as a link');
+        self::assertStringContainsString('<a data-slot="button" class="isButton isSmall" aria-current="true"', $month, 'the view shown');
         self::assertStringContainsString('data-slot="empty"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="posters" date="2027-03-01" />')->render(), 'the Empty recipe');
         self::assertStringNotContainsString('role="grid', $month);
 

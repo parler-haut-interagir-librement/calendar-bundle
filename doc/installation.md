@@ -76,7 +76,7 @@ With DoctrineBundle, the bundle maps its entities itself; the application's migr
 
 | Table | Columns |
 |---|---|
-| `phil_calendar_event` | `id` (UUID, 36), `title` (200), `description` (text), `location` (255), `url` (2048), `venue` (sets null on delete), `image` (2048), `starts_at`, `ends_at` (`datetime_utc_immutable`), `all_day`, `timezone` (64), `rule` (`phil_rrule`), `exceptions` (JSON), `added_dates` (JSON, null for none), `tags` (JSON), `cancelled`, `date_links` (JSON), `capacity`, `proposal_state` (16, `published` by default), `proposed_by` (129), `series_ends_at` (`datetime_utc_immutable`, null for an endless rule), `version`; an index on `starts_at, series_ends_at` |
+| `phil_calendar_event` | `id` (UUID, 36), `title` (200), `description` (text), `location` (255), `url` (2048), `venue` (sets null on delete), `image` (2048), `starts_at`, `ends_at` (`datetime_utc_immutable`), `all_day`, `timezone` (64), `rule` (`phil_rrule`), `exceptions` (JSON), `added_dates` (JSON, null for none), `tags` (JSON), `cancelled`, `date_links` (JSON), `capacity`, `proposal_state` (16, `published` by default), `proposed_by` (129), `series_ends_at` (`datetime_utc_immutable`, null for an endless rule), `occurrence_changes` (JSON, null for none), `sequence` (0 by default), `previous_starts_at` (`datetime_utc_immutable`), `version`; an index on `starts_at, series_ends_at` |
 | `phil_calendar_event_host` | `id`, `event` (cascades on delete), `kind` (64), `reference` (64); an index on `kind, reference` |
 | `phil_calendar_venue` | `id` (UUID, 36), `name` (200), `room` (100), `address` (500), `latitude`, `longitude`, `listing` (129, `kind:reference`); an index on `listing` |
 | `phil_calendar_event_translation`, `phil_calendar_venue_translation` | See [Translations](translations.md) |
@@ -120,8 +120,7 @@ installed in the application by the Symfony UX Toolkit; nothing is rendered from
 php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
-The recipes have the names, props and blocks of the Shadcn kit's, so a site on Tailwind installs them from the Shadcn
-kit instead. The templates call them through `phil_calendar_kit('Popover')`, under the components subdirectory of the
+The templates call them through `phil_calendar_kit('Popover')`, under the components subdirectory of the
 `ux_toolkit` configuration; in an environment where the Toolkit is not enabled, as production often is, repeat it in
 `kit_subdirectory`.
 

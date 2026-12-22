@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CalendarBundle\Application\View;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Override;
@@ -34,7 +35,7 @@ final readonly class EventItems implements ItemSource
     #[Override]
     public function items(DateTimeImmutable $from, DateTimeImmutable $until): array
     {
-        return $this->itemsFor($this->calendar->occurrences($from, $until->modify('-1 second')), $from->getTimezone());
+        return $this->itemsFor($this->calendar->occurrences($from, $until->sub(new DateInterval('PT1S'))), $from->getTimezone());
     }
 
     /**
@@ -44,7 +45,7 @@ final readonly class EventItems implements ItemSource
      */
     public function itemsOf(Member $member, DateTimeImmutable $from, DateTimeImmutable $until): array
     {
-        return $this->itemsFor($this->personal?->occurrences($member, $from, $until->modify('-1 second')) ?? [], $from->getTimezone());
+        return $this->itemsFor($this->personal?->occurrences($member, $from, $until->sub(new DateInterval('PT1S'))) ?? [], $from->getTimezone());
     }
 
     /**
@@ -76,14 +77,14 @@ final readonly class EventItems implements ItemSource
                 $this->moved($occurrence->end, $event->isAllDay(), $zone),
                 $event->isAllDay(),
                 Item::EVENT,
-                $event->urlOn($occurrence->start),
+                $event->urlOn($occurrence->recurrenceId()),
                 $event->tags(),
                 $hosts[$event->id] ?? [],
                 $event->venue()?->id,
                 $texts->place($event),
                 $event->image(),
                 $texts->description($event),
-                $event->isCancelled(),
+                $occurrence->isCancelled(),
             );
         }, $occurrences);
     }
