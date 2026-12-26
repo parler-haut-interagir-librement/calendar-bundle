@@ -158,6 +158,24 @@ final class CalendarBundleTest extends KernelTestCase
         self::assertSame('Soirée : mardi 10 novembre 2026, 19 h 00 – 22 h 00', $text);
     }
 
+    public function testTheFormOfAStoredEventShowsTheWallClockOfItsTimeZone(): void
+    {
+        $event = $this->calendar()->schedule($this->draft('Soirée', '2026-11-10 19:00', '2026-11-10 22:00'));
+        $this->entityManager()->clear();
+
+        $stored = $this->entityManager()->find(Event::class, $event->id);
+        self::assertInstanceOf(Event::class, $stored);
+        $forms = $this->service('test.form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $forms);
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $html = $twig->createTemplate('{{ form(form) }}')->render(['form' => $forms->createNamed('event', EventType::class, EventDraft::of($stored))->createView()]);
+
+        self::assertStringContainsString('value="2026-11-10T19:00"', $html);
+        self::assertStringContainsString('value="2026-11-10T22:00"', $html);
+        self::assertStringContainsString('<option value="America/Toronto" selected="selected">', $html);
+    }
+
     /**
      * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
      * filters keep to the locale of the `LocaleSwitcher`.
@@ -316,16 +334,16 @@ final class CalendarBundleTest extends KernelTestCase
 
         $posters = $render('posters');
         self::assertStringContainsString('src="/affiches/festival.jpg"', $posters);
-        self::assertStringContainsString('<article data-slot="card" data-size="default" class="isCard">', $posters, 'the Card recipe of the kit');
+        self::assertStringContainsString('<article data-slot="card" data-size="default">', $posters, 'the Card recipe of the kit');
         self::assertStringContainsString('<img class="isCardMedia phil-calendar__poster"', $posters);
-        self::assertStringContainsString('data-slot="card-title" class="isCardTitle">Festival</h3>', $posters);
+        self::assertStringContainsString('data-slot="card-title">Festival</h3>', $posters);
 
         self::assertStringContainsString('Rien pour cette période', $twig->createTemplate('<twig:PhilCalendar:Calendar view="list" date="2027-03-01" />')->render());
         self::assertStringContainsString('aria-current="true"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="nope" date="nope" :views="[\'day\', \'list\']" />')->render(), 'an unknown view is the first offered');
         self::assertStringContainsString('<span class="phil-calendar__hidden">jeudi 12 novembre 2026</span>', $month, 'each day named in full');
         self::assertStringContainsString('data-slot="popover" data-state="closed"', $month, 'the Popover recipe of the kit');
         self::assertMatchesRegularExpression('/<button type="button" class="phil-calendar__item phil-calendar__item--event" data-slot="popover-trigger" data-popover-target="trigger" data-action="click-&gt;popover#toggle" aria-haspopup="dialog" data-state="closed" popovertarget="(phil-calendar-w\\d-[^"]+)">.*<div id="\\1" popover role="dialog" data-slot="popover-content"/s', $month);
-        self::assertStringContainsString('data-slot="button-group" role="group" data-orientation="horizontal" class="isButtonGroup" aria-label="Période"', $month, 'the ButtonGroup recipe');
+        self::assertStringContainsString('data-slot="button-group" role="group" data-orientation="horizontal" aria-label="Période"', $month, 'the ButtonGroup recipe');
         self::assertStringContainsString('<a data-slot="button" class="isButton isSecondary isSmall" rel="prev" href="?view=month&amp;date=2026-10-12"', $month, 'the Button recipe, as a link');
         self::assertStringContainsString('<a data-slot="button" class="isButton isSmall" aria-current="true"', $month, 'the view shown');
         self::assertStringContainsString('data-slot="empty"', $twig->createTemplate('<twig:PhilCalendar:Calendar view="posters" date="2027-03-01" />')->render(), 'the Empty recipe');

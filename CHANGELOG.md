@@ -6,6 +6,23 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.1-alpha - 2026-12-26
+
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Fixed
+
+- `EventType` opens for an event in any time zone. Given `EventDraft::of()` of an event outside UTC, it threw a
+  `LogicException` before it was shown; the start and the end are now shown on the wall clock of the event's time zone.
+- A member who signed up for one date of a series keeps it in their calendar and in their feed when it moves, at its new
+  times. It disappeared from both, and a date moved onto the start of another one appeared to those who had signed up
+  for the other only.
+
 ## 0.4.0-alpha - 2026-12-22
 
 ### Added

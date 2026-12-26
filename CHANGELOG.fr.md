@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc0918b2b425fb97f37e30b8ee76acc147f2321006e23aed88eb07157a1c3fa5 -->
+<!-- phil-dev source-sha256=512c949584994f2629287732aaa21cc39055e7fb737110534f4811f02ef56325 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.1-alpha - 2026-12-26
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure publiée avec elle, et aucune
+  plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Corrigé
+
+- `EventType` s'ouvre pour un événement de n'importe quel fuseau horaire. Avec l'`EventDraft::of()` d'un événement hors
+  UTC, il levait une `LogicException` avant d'être affiché ; le début et la fin se montrent maintenant à l'heure locale
+  du fuseau de l'événement.
+- Un membre inscrit à une seule date d'une série la garde dans son calendrier et dans son flux quand elle est déplacée,
+  à ses nouvelles heures. Elle disparaissait des deux, et une date déplacée sur le début d'une autre apparaissait chez
+  ceux qui ne s'étaient inscrits qu'à l'autre.
 
 ## 0.4.0-alpha - 2026-12-22
 
