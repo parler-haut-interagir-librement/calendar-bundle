@@ -6,6 +6,33 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.5.0-alpha - 2026-12-29
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.4](doc/installation.md#upgrading-from-04). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, `ann` no longer reads, changes nor erases the attendances, the choices, the proposals and the
+  feed of `Ann`, and the hosts and the listings of venues that differ by case are told apart: these columns set no
+  collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- The choice of a tag is never read for a tag that differs by final spaces only, which `utf8mb4_bin` ignores.
+
+### Changed
+
+- **Break**: `AttendanceRepository` gains `countByOccurrence()`: a store of your own implements it, and its `count()` and
+  `attendees()` take a member who signed up both for an occurrence and for every one once.
+
+### Fixed
+
+- A member no longer signs up for every occurrence of an event when one still to come is full: the capacity was compared
+  to those of every occurrence only, so that a date taken by those who had signed up for it alone went over its
+  capacity. `placesLeft()` of an event gives the places of its fullest occurrence still to come. An event that does not
+  repeat is held the same way.
+- A member who signed up both for an occurrence and for every one takes one place in it, and is listed once: they took
+  two, and another was refused while a place was left.
+
 ## 0.4.1-alpha - 2026-12-26
 
 ### Changed
