@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d55dace031ae2e19a5f8ee9cbdff8a81c8c7ce102e91229755205e92c902c4a -->
+<!-- phil-dev source-sha256=d4e40fc05312cf242d052d835fac3edb81e57bcd40d59b0e9624e6ffd1e0e72c -->
 # Vues
 
 Les vues du calendrier sont mises en page en PHP, sous `Application\View`, pour qu'un gabarit ne fasse que les dessiner :
@@ -17,6 +17,9 @@ d'une date qu'elle contient ; `from` est inclus et `until` ne l'est pas, tous de
 | `Week` | La semaine qui contient la date | Sept jours |
 | `Day` | Le jour | Un jour |
 | `List`, `Posters` | Le mois | Un mois |
+
+`Period::coming($date, $zone, $firstWeekday)` est une liste d'un jour à la fin du mois suivant : les prochaines dates,
+jamais une liste vide pour la seule fin d'un mois.
 
 `firstWeekday` suit la norme ISO 8601 : 1 pour le lundi, 7 pour le dimanche. `in($view)` donne la même date dans une
 autre vue ; `days()` énumère les minuits de la période ; `holds($day)` dit si un jour est dans le mois dont parle la
@@ -57,6 +60,7 @@ jour (par jour et par ressource lorsque les jours sont partagés), avec ses él�
 `TimedBlock` : `top` et `height` en pourcentage des heures montrées, `lane` sur `lanes` parmi les éléments qu'il
 chevauche, `continuesBefore` et `continuesAfter`. Sans ressources, les journées entières sont des `Bar` sur la semaine,
 `allDay`. Une heure hors des heures montrées est ramenée à leur bord ; un instant (une pleine lune) n'a pas de hauteur.
+`elapsed($percent)` change un `top` ou un `height` en heures et minutes depuis le haut de la grille, `HH:MM`.
 
 ```php
 $grid = TimeGrid::of($period, $items, Resources::hosts(['shop:7' => 'La boutique', 'club:2' => 'Le club'], 'Autres'));
@@ -89,11 +93,12 @@ comme le font les motifs d'ICU pour elle, reliés par un tiret : *1. September �
 ## Sur une page
 
 `CalendarViews` est le service qu'une page utilise : `period($view, $date)` dans le fuseau horaire du calendrier
-(`default_timezone`) et avec ses semaines (`first_weekday`), `zone()`, et `month()`, `time()` et `agenda()` d'une
-période, filtrés par étiquettes, du calendrier propre à un membre lorsqu'on en donne un, `time()` partageant les jours entre `hosts`,
-`venues` ou `tags`. `resources()` donne ces colonnes : les organisateurs et les étiquettes que portent les éléments,
-chaque lieu du calendrier. L'application nomme ses organisateurs en implémentant `HostLabels` ; un organisateur
-qu'elle ne nomme pas s'affiche sous la forme `kind:reference`.
+(`default_timezone`) et avec ses semaines (`first_weekday`), `coming($date)`, les prochaines dates, `zone()`, et
+`month()`, `time()` et `agenda()` d'une période, filtrés par étiquettes, du calendrier propre à un membre lorsqu'on en
+donne un, `time()` partageant les jours entre `hosts`, `venues` ou `tags`. `resources()` donne ces colonnes : les
+organisateurs et les étiquettes que portent les éléments, chaque lieu du calendrier. L'application nomme ses
+organisateurs en implémentant `HostLabels` ; un organisateur qu'elle ne nomme pas s'affiche sous la forme
+`kind:reference`.
 
 `Items` rassemble les services étiquetés `phil_calendar.item_source` : `EventItems`, et `AlmanacItems` lorsque
 `phil/almanac-bundle` enregistre son almanach. `EventItems` est étiqueté avant `AlmanacItems`, pour que, de deux
@@ -107,7 +112,7 @@ Avec Symfony UX Live Component, `<twig:PhilCalendar:Calendar />` est le calendri
 
 | Propriété | Valeur par défaut | |
 |---|---|---|
-| `view` | `month` | `month`, `week`, `day`, `list` ou `posters` ; dans l'adresse |
+| `view` | `month` | `month`, `week`, `day`, `list`, `posters` ou `auto` ([plus bas](#le-mois-ou-la-liste-selon-la-largeur-de-lécran)) ; dans l'adresse |
 | `date` | aujourd'hui | La date que contient la période, `Y-m-d`, dans le fuseau horaire du calendrier ; dans l'adresse |
 | `tags` | `[]` | Seulement les éléments qui portent l'une de ces étiquettes ; dans l'adresse |
 | `views` | les cinq | Les vues offertes, dans leur ordre ; une vue non offerte s'affiche comme la première |
@@ -139,6 +144,22 @@ montrent la même période. Une vue inconnue, une date illisible ou une date à 
 ans d'aujourd'hui se replient sur la première vue offerte et sur aujourd'hui : la date dans l'adresse, n'importe qui
 peut l'écrire.
 
+#### Le mois ou la liste, selon la largeur de l'écran
+
+```twig
+<twig:PhilCalendar:Calendar view="auto" />
+```
+
+`auto` dessine le mois et une liste, et la feuille de style montre le mois sur un écran de plus de 40rem, la liste sur
+un écran plus étroit ou sur une page agrandie d'autant ; ce qui n'est pas montré est caché aux lecteurs d'écran et au
+clavier aussi. Aucun script n'est nécessaire. Sans date dans l'adresse, la liste est celle des prochaines dates, sous le
+titre `calendar.coming` ; avec une date, celle de son mois. Les flèches et « aujourd'hui » gardent les deux. Les autres
+vues, et le mois sur un téléphone, sont des liens qui chargent leur adresse, `?view=month`.
+
+`views` doit offrir `month` et `list` : sans elles, `auto` est une vue inconnue. Les événements sont demandés deux fois,
+une fois pour le mois et une fois pour la liste, et comptent deux fois dans le
+[budget](events.md#le-budget-dune-requête).
+
 Les gabarits sont `templates/components/Calendar.html.twig` et `templates/calendar/_toolbar`, `_month`, `_time`,
 `_list`, `_posters` et `_item`, dans l'espace de noms `@PhilCalendar`, qu'une application remplace comme ceux de
 n'importe quel bundle. Ils dessinent les recettes du kit PHIL UX (`Popover`, `Badge`, `Card`, `Button`, `ButtonGroup` et
@@ -150,14 +171,15 @@ affiche est une carte, son titre le lien qui la couvre ; une période sans élé
 
 ### Accessibilité
 
-Chaque jour du mois est un lien qui nomme la date complète pour les lecteurs d'écran et ouvre le jour ; la rangée des
-jours de la semaine leur est cachée. Le contrôleur Stimulus `calendar` fait des jours un seul arrêt de l'ordre de
-tabulation : les flèches se déplacent d'un jour ou d'une semaine (en miroir de droite à gauche), Début et Fin vont aux
-extrémités de la semaine, Page précédente et Page suivante, ou une flèche au-delà du premier ou du dernier jour, vont
-à la période d'avant ou d'après ; une touche avec Alt, Ctrl ou Meta est laissée au navigateur. Aujourd'hui est
-`aria-current="date"`, la vue montrée `aria-current="true"` ; le titre est annoncé quand la période change ; les
-flèches de la barre d'outils et un élément annulé ont un texte pour les lecteurs d'écran. Sans le contrôleur, chaque
-jour, chaque lien et chaque bouton est dans l'ordre de tabulation.
+Chaque jour du mois est un lien qui nomme la date complète pour les lecteurs d'écran et ouvre le jour ; un événement
+nomme ses jours, puisqu'il vient après les sept jours de sa semaine ; la rangée des jours de la semaine leur est cachée.
+Le contrôleur Stimulus `calendar` fait des jours un seul arrêt de l'ordre de tabulation : les flèches se déplacent d'un
+jour ou d'une semaine (en miroir de droite à gauche), Début et Fin vont aux extrémités de la semaine, Page précédente et
+Page suivante, ou une flèche au-delà du premier ou du dernier jour, vont à la période d'avant ou d'après ; une touche
+avec Alt, Ctrl ou Meta est laissée au navigateur. Aujourd'hui est `aria-current="date"`, la vue montrée
+`aria-current="true"` ; le titre est annoncé quand la période change ; les flèches de la barre d'outils et un élément
+annulé ont un texte pour les lecteurs d'écran. Sans le contrôleur, chaque jour, chaque lien et chaque bouton est dans
+l'ordre de tabulation.
 
 Les dates s'écrivent dans le fuseau horaire du calendrier, quel que soit celui de Twig : les gabarits les formatent avec
 `|date(…, false)`.
@@ -169,6 +191,11 @@ pas chargé, dans la couche `phil.components` : les styles d'une application l'e
 d'écran, `phil-calendar__hidden`, n'a besoin d'aucun utilitaire d'une autre feuille de style. `--phil-calendar-event` et
 `--phil-calendar-almanac` colorent les éléments selon leur source, `--phil-calendar-hour-height` fixe la hauteur d'une
 heure.
+
+Aucune vue n'écrit de style en ligne : une Content-Security-Policy sans `unsafe-inline` les montre toutes. La feuille de
+style place un élément d'après ses attributs de données : `data-column` et `data-span` pour les jours d'une barre,
+`data-start` et `data-end` pour les heures d'un bloc, `data-lane` et `data-lanes` pour sa place à côté de ceux qu'il
+chevauche, jusqu'à 99 à la fois.
 
 ### Mots
 

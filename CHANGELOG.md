@@ -6,6 +6,36 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.6.0-alpha - 2027-01-01
+
+### Added
+
+- The view `auto` of `<twig:PhilCalendar:Calendar />`: the month on a wide screen, and on a narrow one the list of the
+  dates to come, without JavaScript; every other view stays a link away. Without a date, the list goes from today to the
+  end of next month; with one, it is that of the month. It needs the views `month` and `list` offered, and asks for the
+  events twice. `Period::coming()` and `CalendarViews::coming()` give the period of that list.
+- In the month, an event names its days to a screen reader, which met it after the seven days of its week.
+
+### Changed
+
+- Accepts `phil/doctrine-behaviours` 0.5, the minor version its main branch opens, as well as 0.4.
+- The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
+
+### Fixed
+
+- In the month, the events no longer cover the numbers of the days they fall on, nor the "more" of a full day.
+- The stylesheet reads the tokens PHIL UX declares: ten of the names it read do not exist, so that the days of the other
+  months and today stayed white on a dark page.
+- On a narrow screen, the titles of the list keep the size of the text: they were reduced as those of the month are.
+- The titles of the events are aligned to the start, in bars 24 pixels high in the grids, where the buttons of PHIL UX
+  centred them in bars of 44.
+- The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
+  command named several at once, which `ux:install` refuses.
+- The month, the week and the day keep their layout under a Content-Security-Policy without `unsafe-inline`: the places of
+  their items were inline styles, which the browser refused. They are data attributes the stylesheet reads;
+  `TimeGrid::elapsed()` writes those of the hours. An application that copied `_month` or `_time` takes the new ones.
+- In the week and the shared day, a long title or label no longer moves its row out of line with the columns.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae048e07a9e190b2158b9a55a04253291d509f7ba64a7b938eca84870a5514d8 -->
+<!-- phil-dev source-sha256=0b4a501788c742e42ca8e0de3cf904f6ab1f5e5a4748e15020b2589cc54bf5ff -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -161,7 +161,11 @@ Les gabarits dessinent leurs bulles, leurs badges, leurs cartes, leurs boutons e
 kit PHIL UX, installées dans l'application par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in popover badge card button button-group empty; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les gabarits les appellent par `phil_calendar_kit('Popover')`, sous le sous-répertoire des

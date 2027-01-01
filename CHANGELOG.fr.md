@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f86b6bc3f56e2dbdb83d53a74d36ce83623148cf84cabe22d4b987ba378caa2 -->
+<!-- phil-dev source-sha256=abf5dd54f47d8523a27d591291e1ddad6444842928a20c4a63fbb556579db6a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,40 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.0-alpha - 2027-01-01
+
+### Ajouté
+
+- La vue `auto` de `<twig:PhilCalendar:Calendar />` : le mois sur un écran large et, sur un écran étroit, la liste des
+  prochaines dates, sans JavaScript ; chaque autre vue reste à un lien. Sans date, la liste va d'aujourd'hui à la fin du
+  mois suivant ; avec une date, c'est celle du mois. Elle exige que les vues `month` et `list` soient offertes, et
+  demande les événements deux fois. `Period::coming()` et `CalendarViews::coming()` donnent la période de cette liste.
+- Dans le mois, un événement nomme ses jours à un lecteur d'écran, qui le rencontrait après les sept jours de sa semaine.
+
+### Modifié
+
+- Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
+- Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
+  de 0.2.
+
+### Corrigé
+
+- Dans le mois, les événements ne recouvrent plus les numéros des jours où ils tombent, ni le « de plus » d'une journée
+  pleine.
+- La feuille de style lit les jetons que PHIL UX déclare : dix des noms qu'elle lisait n'existent pas, si bien que les
+  jours des autres mois et aujourd'hui restaient blancs sur une page sombre.
+- Sur un écran étroit, les titres de la liste gardent la taille du texte : ils étaient réduits comme ceux du mois.
+- Les titres des événements sont alignés au début, dans des barres de 24 pixels de haut dans les grilles, là où les
+  boutons de PHIL UX les centraient dans des barres de 44.
+- La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
+  commande en nommait plusieurs, ce que `ux:install` refuse.
+- Le mois, la semaine et le jour gardent leur mise en page sous une Content-Security-Policy sans `unsafe-inline` : les
+  places de leurs éléments étaient des styles en ligne, que le navigateur refusait. Ce sont des attributs de données que
+  lit la feuille de style ; `TimeGrid::elapsed()` écrit ceux des heures. Une application qui a copié `_month` ou `_time`
+  reprend les nouveaux.
+- Dans la semaine et le jour partagé, un long titre ou un long libellé ne décale plus sa rangée par rapport aux
+  colonnes.
 
 ## 0.5.0-alpha - 2026-12-29
 
